@@ -15,11 +15,9 @@
   <meta property="og:image" content="https://ttigarmilioner.github.io/drbulaev/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Physician","name":"Вячеслав Булаев","medicalSpecialty":"Proctology","telephone":"+79267761875","areaServed":"Москва и Московская область","url":"https://drbulaev.ru/","image":"img/og.jpg","sameAs":["https://prodoctorov.ru/moskva/vrach/733107-bulaev/","https://youtube.com/@dr.vbulaev"]}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="img/doctor-sit-smile-1400.webp" imagesrcset="img/doctor-sit-smile-800.webp 800w, img/doctor-sit-smile-1400.webp 1400w, img/doctor-sit-smile-2000.webp 2000w" imagesizes="(max-width: 640px) 150vw, (max-width: 900px) 100vw, 1100px">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -208,8 +206,8 @@
           <ul class="checklist" role="list">
             <li>Подробный сбор жалоб и анамнеза</li>
             <li>Обсуждение обследований и анализов</li>
-            <li>Обсуждение возможного диагноза</li>
-            <li>Рекомендации по лечению и профилактике</li>
+            <li>Возможные причины жалоб</li>
+            <li>Совет, нужен ли очный приём и с чем на него прийти</li>
             <li>Связь в мессенджере 1 месяц</li>
           </ul>
           <a class="btn btn--block" href="#booking" data-book="online">Записаться онлайн</a>
@@ -258,7 +256,7 @@
     <div class="wrap about">
       <div class="frame">
         <img src="img/doctor-scrubs-1000.webp"
-             srcset="img/doctor-scrubs-600.webp 600w, img/doctor-scrubs-1000.webp 1000w"
+             srcset="img/doctor-scrubs-600.webp 600w, img/doctor-scrubs-1000.webp 1000w, img/doctor-scrubs-1332.webp 1332w"
              sizes="(max-width: 900px) 100vw, 42vw"
              width="1000" height="1502" alt="Портрет Вячеслава Булаева в медицинской форме" loading="lazy" decoding="async">
       </div>
@@ -376,11 +374,18 @@
             </div>
           </div>
 
-          <div class="form__row">
+          <fieldset class="fieldset">
+            <legend>Когда удобно</legend>
+            <div class="seg seg--two">
+              <label><input type="radio" name="when" value="soon" checked><span>Как можно скорее</span><small>Предложу ближайшее окно</small></label>
+              <label><input type="radio" name="when" value="date"><span>Выбрать дату</span><small>И время суток</small></label>
+            </div>
+          </fieldset>
+
+          <div class="form__row reveal-field" data-show-when="date" hidden>
             <div class="field">
               <label for="b-date">Желаемая дата</label>
-              <input class="input" id="b-date" name="date" type="date" aria-describedby="b-date-hint">
-              <span class="field__hint" id="b-date-hint">Необязательно: подберём ближайшую свободную.</span>
+              <input class="input" id="b-date" name="date" type="date">
             </div>
             <div class="field">
               <label for="b-time">Удобное время</label>
@@ -568,6 +573,6 @@
   <a class="icon-btn" href="https://telegram.me/BUL_502" target="_blank" rel="noopener" aria-label="Telegram"><img src="img/icons/telegram.svg" loading="lazy" alt="" width="24" height="24"></a>
 </nav>
 
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>

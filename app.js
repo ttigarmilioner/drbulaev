@@ -114,13 +114,16 @@
   const syncReveal = () => {
     const v = (bForm.querySelector('input[name="format"]:checked') || {}).value;
     $$('[data-show-for]', bForm).forEach((el) => { el.hidden = el.dataset.showFor !== v; });
+    const w = (bForm.querySelector('input[name="when"]:checked') || {}).value;
+    $$('[data-show-when]', bForm).forEach((el) => { el.hidden = el.dataset.showWhen !== w; });
   };
   $$('[data-book]').forEach((a) => a.addEventListener('click', () => {
     const fmt = a.dataset.book;
     if (fmt) { const r = bForm.querySelector(`input[name="format"][value="${fmt}"]`); if (r) { r.checked = true; syncReveal(); } }
     setTimeout(() => { const n = $('#b-name'); if (n && !n.value) n.focus({ preventScroll: true }); }, 450);
   }));
-  bForm.addEventListener('change', (e) => { if (e.target.name === 'format') syncReveal(); });
+  bForm.addEventListener('change', (e) => { if (e.target.name === 'format' || e.target.name === 'when') syncReveal(); });
+  bForm.addEventListener('reset', () => setTimeout(syncReveal));
   syncReveal();
   window.addEventListener('pageshow', syncReveal);
   const date = $('#b-date');
