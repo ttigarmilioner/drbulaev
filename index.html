@@ -17,7 +17,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Physician","name":"Вячеслав Булаев","medicalSpecialty":"Proctology","telephone":"+79267761875","areaServed":"Москва и Московская область","url":"https://drbulaev.ru/","image":"img/og.jpg","sameAs":["https://prodoctorov.ru/moskva/vrach/733107-bulaev/","https://youtube.com/@dr.vbulaev"]}</script>
   <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="img/doctor-sit-smile-1400.webp" imagesrcset="img/doctor-sit-smile-800.webp 800w, img/doctor-sit-smile-1400.webp 1400w, img/doctor-sit-smile-2000.webp 2000w" imagesizes="(max-width: 640px) 150vw, (max-width: 900px) 100vw, 1100px">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -122,10 +122,6 @@
           <li>Геморрой</li><li>Нарушение стула</li><li>Зуд и жжение</li><li>Образования и наросты</li><li>Недержание</li><li>Очно в Москве</li><li>Выезд на дом</li><li>Онлайн из любой точки мира</li>
         </ul>
       </div>
-      <button class="ticker__toggle" type="button" aria-label="Остановить бегущую строку">
-        <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-        <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
-      </button>
     </div>
   </section>
 
@@ -345,6 +341,7 @@
             <strong>Проверьте, пожалуйста:</strong>
             <ul></ul>
           </div>
+          <p class="form__req"><span class="req" aria-hidden="true">*</span> обязательные поля</p>
 
           <fieldset class="fieldset">
             <legend>Формат приёма</legend>
@@ -357,45 +354,8 @@
 
           <div class="field reveal-field" data-show-for="home" hidden>
             <label for="b-address">Район или адрес для выезда</label>
-            <input class="input" id="b-address" name="address" type="text" autocomplete="address-line1" placeholder="Например: Хамовники или Красногорск">
-            <span class="field__hint">Точный адрес можно сообщить при подтверждении.</span>
-          </div>
-
-          <div class="form__row">
-            <div class="field">
-              <label for="b-name">Имя<span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="b-name" name="name" type="text" autocomplete="given-name" required aria-describedby="b-name-err" data-msg="Укажите, как к вам обращаться">
-              <span class="field__error" id="b-name-err"></span>
-            </div>
-            <div class="field">
-              <label for="b-phone">Телефон<span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required aria-describedby="b-phone-err" data-phone data-msg="Введите номер полностью: +7 и 10 цифр или номер другой страны с «+»">
-              <span class="field__error" id="b-phone-err"></span>
-            </div>
-          </div>
-
-          <fieldset class="fieldset">
-            <legend>Когда удобно</legend>
-            <div class="seg seg--two">
-              <label><input type="radio" name="when" value="soon" checked><span>Как можно скорее</span><small>Предложу ближайшее окно</small></label>
-              <label><input type="radio" name="when" value="date"><span>Выбрать дату</span><small>И время суток</small></label>
-            </div>
-          </fieldset>
-
-          <div class="form__row reveal-field" data-show-when="date" hidden>
-            <div class="field">
-              <label for="b-date">Желаемая дата</label>
-              <input class="input" id="b-date" name="date" type="date">
-            </div>
-            <div class="field">
-              <label for="b-time">Удобное время</label>
-              <select class="select" id="b-time" name="time">
-                <option>Любое</option>
-                <option>Утро</option>
-                <option>День</option>
-                <option>Вечер</option>
-              </select>
-            </div>
+            <input class="input" id="b-address" name="address" type="text" autocomplete="address-line1" placeholder="Например: Хамовники или Красногорск" aria-describedby="b-address-hint">
+            <span class="field__hint" id="b-address-hint">Точный адрес можно сообщить при подтверждении.</span>
           </div>
 
           <fieldset class="fieldset">
@@ -407,10 +367,56 @@
             </div>
           </fieldset>
 
+          <div class="form__row">
+            <div class="field">
+              <label for="b-name">Имя<span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="b-name" name="name" type="text" autocomplete="given-name" required aria-describedby="b-name-err" data-msg="Укажите, как к вам обращаться">
+              <span class="field__error" id="b-name-err"></span>
+            </div>
+            <div class="field">
+              <label for="b-phone"><span data-phone-label>Телефон</span><span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required aria-describedby="b-phone-err" data-phone data-msg-empty="Укажите телефон" data-msg="Введите номер полностью: +7 и 10 цифр или номер другой страны с «+»">
+              <span class="field__error" id="b-phone-err"></span>
+            </div>
+          </div>
+
+          <div class="field reveal-field" data-show-contact="telegram" hidden>
+            <label for="b-tg">Ник в Telegram <span class="opt">(необязательно)</span></label>
+            <input class="input" id="b-tg" name="telegram" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" aria-describedby="b-tg-hint">
+            <span class="field__hint" id="b-tg-hint">Если номер скрыт в настройках Telegram, по нику я точно вас найду.</span>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Когда удобно</legend>
+            <div class="seg seg--two">
+              <label><input type="radio" name="when" value="soon" checked><span>Как можно скорее</span><small>Предложу ближайшее окно</small></label>
+              <label><input type="radio" name="when" value="date"><span>Выбрать дату</span><small>И время суток</small></label>
+            </div>
+          </fieldset>
+
+          <div class="when-pick reveal-field" data-show-when="date" hidden>
+            <fieldset class="fieldset">
+              <legend>Дата</legend>
+              <div class="days" data-days>
+                <input class="input" name="date" type="date" aria-label="Желаемая дата">
+              </div>
+              <span class="field__hint">Нужна дата позже — напишите её в комментарии.</span>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend>Время суток</legend>
+              <div class="seg seg--four">
+                <label><input type="radio" name="time" value="Любое" checked><span>Любое</span></label>
+                <label><input type="radio" name="time" value="Утро"><span>Утро</span></label>
+                <label><input type="radio" name="time" value="День"><span>День</span></label>
+                <label><input type="radio" name="time" value="Вечер"><span>Вечер</span></label>
+              </div>
+            </fieldset>
+          </div>
+
           <div class="field">
-            <label for="b-comment">Комментарий</label>
+            <label for="b-comment">Комментарий <span class="opt">(необязательно)</span></label>
             <textarea class="textarea" id="b-comment" name="comment" rows="3" aria-describedby="b-comment-hint"></textarea>
-            <span class="field__hint" id="b-comment-hint">Необязательно. Можно указать пожелания по времени, а жалобы обсудим лично.</span>
+            <span class="field__hint" id="b-comment-hint">Можно указать пожелания по времени, а жалобы обсудим лично.</span>
           </div>
 
           <div class="field">
@@ -418,17 +424,19 @@
             <span class="field__error" id="b-consent-err"></span>
           </div>
 
-          <p class="form__req"><span class="req" aria-hidden="true">*</span> обязательные поля</p>
           <div class="form__foot">
             <button class="btn" type="submit">Отправить заявку</button>
             <span class="field__hint">Перезвоню или напишу, чтобы согласовать время.</span>
           </div>
         </form>
 
-        <div class="success" role="status" aria-live="polite" data-success="booking">
+        <div class="success" data-success="booking">
           <h3 class="success__title"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Заявка отправлена</h3>
           <p>Спасибо! Я свяжусь с вами выбранным способом, чтобы подтвердить дату и время приёма.</p>
-          <button class="btn btn--ghost" type="button" data-reset="booking">Отправить ещё одну заявку</button>
+          <div class="success__actions">
+            <button class="btn success__close" type="button" data-modal-close>Закрыть</button>
+            <button class="btn btn--ghost" type="button" data-reset="booking">Отправить ещё одну заявку</button>
+          </div>
         </div>
       </div>
     </div>
@@ -457,6 +465,7 @@
             <strong>Проверьте, пожалуйста:</strong>
             <ul></ul>
           </div>
+          <p class="form__req"><span class="req" aria-hidden="true">*</span> обязательные поля</p>
           <div class="form__row">
             <div class="field">
               <label for="q-name">Имя<span class="req" aria-hidden="true">*</span></label>
@@ -479,12 +488,11 @@
             <label class="check"><input type="checkbox" id="q-consent" name="consent" required aria-describedby="q-consent-err" data-msg="Нужно согласие на обработку данных"><span>Соглашаюсь с <a href="https://drbulaev.ru/confidentiality" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на обработку персональных данных</span></label>
             <span class="field__error" id="q-consent-err"></span>
           </div>
-          <p class="form__req"><span class="req" aria-hidden="true">*</span> обязательные поля</p>
           <div class="form__foot">
             <button class="btn" type="submit">Отправить вопрос</button>
           </div>
         </form>
-        <div class="success" role="status" aria-live="polite" data-success="question">
+        <div class="success" data-success="question">
           <h3 class="success__title"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Вопрос отправлен</h3>
           <p>Спасибо! Я отвечу лично, по указанному контакту.</p>
           <button class="btn btn--ghost" type="button" data-reset="question">Задать ещё вопрос</button>
@@ -567,12 +575,25 @@
   </div>
 </footer>
 
+<dialog class="modal" id="book-modal" aria-labelledby="book-modal-title" aria-describedby="book-modal-desc">
+  <div class="modal__head">
+    <div>
+      <h2 id="book-modal-title">Запись на приём</h2>
+      <p id="book-modal-desc">Перезвоню или напишу, чтобы подтвердить дату и время.</p>
+    </div>
+    <button class="icon-btn modal__close" type="button" aria-label="Закрыть" data-modal-close>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal__body" data-modal-slot></div>
+</dialog>
+
 <nav class="mbar" id="mbar" aria-label="Быстрая запись">
   <a class="btn" href="#booking" data-book>Записаться</a>
   <a class="icon-btn" href="https://wa.me/79267761875" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="img/icons/whatsapp.svg" loading="lazy" alt="" width="24" height="24"></a>
   <a class="icon-btn" href="https://telegram.me/BUL_502" target="_blank" rel="noopener" aria-label="Telegram"><img src="img/icons/telegram.svg" loading="lazy" alt="" width="24" height="24"></a>
 </nav>
 
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>

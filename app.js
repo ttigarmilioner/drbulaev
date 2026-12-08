@@ -101,14 +101,6 @@
     update();
   }
 
-  /* ---------- ticker pause ---------- */
-  const ticker = $('.ticker');
-  const tickBtn = $('.ticker__toggle');
-  if (ticker && tickBtn) tickBtn.addEventListener('click', () => {
-    const paused = ticker.classList.toggle('is-paused');
-    tickBtn.setAttribute('aria-label', paused ? 'Запустить бегущую строку' : 'Остановить бегущую строку');
-  });
-
   /* ---------- booking: preselect format from service cards ---------- */
   const bForm = $('#booking-form');
   const syncReveal = () => {
@@ -116,18 +108,72 @@
     $$('[data-show-for]', bForm).forEach((el) => { el.hidden = el.dataset.showFor !== v; });
     const w = (bForm.querySelector('input[name="when"]:checked') || {}).value;
     $$('[data-show-when]', bForm).forEach((el) => { el.hidden = el.dataset.showWhen !== w; });
+    const c = (bForm.querySelector('input[name="contact"]:checked') || {}).value;
+    $$('[data-show-contact]', bForm).forEach((el) => { el.hidden = el.dataset.showContact !== c; });
+    const pl = $('[data-phone-label]', bForm);
+    if (pl) pl.textContent = c === 'whatsapp' ? 'Номер WhatsApp' : 'Телефон';
   };
-  $$('[data-book]').forEach((a) => a.addEventListener('click', () => {
+  /* ---------- попап записи: карточка формы переезжает в диалог и обратно ---------- */
+  const modal = $('#book-modal');
+  const slot = modal && $('[data-modal-slot]', modal);
+  const card = $('.booking__card');
+  const canModal = modal && typeof modal.showModal === 'function' && card;
+  let holder = null, opener = null;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const openModal = (trigger) => {
+    opener = trigger;
+    holder = document.createElement('div');
+    holder.className = 'booking__card booking__card--holder';
+    holder.style.height = card.offsetHeight + 'px';
+    holder.setAttribute('aria-hidden', 'true');
+    card.replaceWith(holder);
+    slot.appendChild(card);
+    document.documentElement.classList.add('modal-open');
+    modal.showModal();
+    modal.scrollTop = 0;
+    if (finePointer) { const n = $('#b-name'); if (n && !n.value) n.focus(); }
+  };
+  if (canModal) {
+    modal.addEventListener('close', () => {
+      if (holder) { holder.replaceWith(card); holder = null; }
+      document.documentElement.classList.remove('modal-open');
+      const back = opener && opener.offsetParent ? opener : (menu && openBtn.offsetParent ? openBtn : null);
+      if (back) back.focus({ preventScroll: true });
+      opener = null;
+    });
+    modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-modal-close]')) modal.close(); });
+  }
+  $$('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
     const fmt = a.dataset.book;
     if (fmt) { const r = bForm.querySelector(`input[name="format"][value="${fmt}"]`); if (r) { r.checked = true; syncReveal(); } }
+    if (canModal && !modal.open) { e.preventDefault(); openModal(a); return; }
     setTimeout(() => { const n = $('#b-name'); if (n && !n.value) n.focus({ preventScroll: true }); }, 450);
   }));
-  bForm.addEventListener('change', (e) => { if (e.target.name === 'format' || e.target.name === 'when') syncReveal(); });
+  bForm.addEventListener('change', (e) => { if (['format', 'when', 'contact'].includes(e.target.name)) syncReveal(); });
   bForm.addEventListener('reset', () => setTimeout(syncReveal));
   syncReveal();
   window.addEventListener('pageshow', syncReveal);
-  const date = $('#b-date');
-  if (date) date.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  /* ---------- выбор даты: две недели плитками вместо системного календаря ---------- */
+  const days = $('[data-days]');
+  if (days) {
+    const wd = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    const mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const long = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const part = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; s.setAttribute('aria-hidden', 'true'); return s; };
+    const start = new Date(); start.setHours(12, 0, 0, 0);
+    days.textContent = '';
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const l = document.createElement('label');
+      l.className = 'day' + (d.getDay() % 6 === 0 ? ' day--weekend' : '') + (i === 0 ? ' day--today' : '');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'date'; inp.value = iso(d);
+      inp.setAttribute('aria-label', (i === 0 ? 'сегодня, ' : i === 1 ? 'завтра, ' : '') + long.format(d));
+      l.append(inp, part('day__wd', i === 0 ? 'сегодня' : wd[d.getDay()]), part('day__num', d.getDate()), part('day__mon', mon[d.getMonth()]));
+      days.appendChild(l);
+    }
+  }
 
   /* ---------- phone mask: +7 по умолчанию, международный номер через «+» ---------- */
   const phoneDigits = (v) => v.replace(/\D/g, '');
@@ -170,6 +216,7 @@
   });
 
   /* ---------- validation ---------- */
+  const msgFor = (el) => (!el.value.trim() && el.type !== 'checkbox' && el.dataset.msgEmpty) || el.dataset.msg || 'Заполните поле';
   const check = (el) => {
     let ok = true;
     if (el.type === 'checkbox') ok = !el.required || el.checked;
@@ -179,7 +226,7 @@
     const err = field && field.querySelector('.field__error');
     if (field) field.classList.toggle('has-error', !ok);
     el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-    if (err) err.textContent = ok ? '' : el.dataset.msg || 'Заполните поле';
+    if (err) err.textContent = ok ? '' : msgFor(el);
     const f = el.form;
     if (ok && f && !f.querySelector('.has-error')) { const sm = f.querySelector('[data-summary]'); if (sm) sm.classList.remove('is-visible'); }
     return ok;
@@ -204,7 +251,7 @@
       const bad = fields.filter((el) => !check(el));
       const list = $('ul', summary);
       if (bad.length) {
-        list.innerHTML = bad.map((el) => `<li><a href="#${el.id || ''}">${el.dataset.msg}</a></li>`).join('');
+        list.innerHTML = bad.map((el) => `<li><a href="#${el.id || ''}">${msgFor(el)}</a></li>`).join('');
         summary.classList.add('is-visible');
         $$('a', list).forEach((a, i) => a.addEventListener('click', (ev) => { ev.preventDefault(); bad[i].focus(); }));
         if (bad.length > 1) summary.focus(); else bad[0].focus();
@@ -219,6 +266,7 @@
       btn.setAttribute('aria-busy', 'true'); btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Отправляем…';
 
       const data = Object.fromEntries(new FormData(form));
+      if (data.when === 'soon') { delete data.date; delete data.time; }
       try {
         /* Подключение: укажите data-endpoint (обработчик PHP / Telegram-бот / CRM). Без него — демо-режим. */
         if (form.dataset.endpoint) {
