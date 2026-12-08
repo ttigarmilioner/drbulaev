@@ -382,7 +382,7 @@ details.disclosure .disclosure__body { padding: 0 20px 20px; color: var(--muted)
 .field__hint { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .field__error { font-size: 13px; color: var(--error); line-height: 1.4; display: none; align-items: center; gap: 6px; }
 .field.has-error .field__error { display: flex; }
-.field__error::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: var(--white); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.field__error::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: var(--white); font-size: 11px; font-weight: 600; display: grid; place-items: center; }
 
 .fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -746,3 +746,84 @@ details.disclosure[open]::details-content { block-size: auto; }
 .ticker { margin-top: 20px; }
 .ticker__group li { padding-block: 14px; }
 .hero { padding-bottom: 24px; }
+
+/* ==========================================================================
+   Правки по аудиту (доступность, адаптив, визуал)
+   ========================================================================== */
+:root { --field-border: #7D827E; }
+
+/* фокус на тёмных фонах */
+.section--green :focus-visible, .symptoms__note :focus-visible, .service--accent :focus-visible,
+.footer :focus-visible, .ticker :focus-visible, .guide--choc:focus-visible { outline-color: var(--milk); }
+
+/* мобильное меню прокручивается при увеличении */
+.menu { overflow-y: auto; overscroll-behavior: contain; }
+
+/* нижняя панель: спрятанная не ловит фокус и не закрывает поле в фокусе */
+.mbar { visibility: hidden; transition: transform var(--t-med) var(--ease-out), visibility 0s linear var(--t-med); }
+.mbar.is-visible { visibility: visible; transition-delay: 0s; }
+@media (max-width: 900px) { html { scroll-padding-bottom: 96px; } }
+@media (max-height: 500px) { .header { position: static; } .mbar { display: none !important; } body { padding-bottom: 0 !important; } }
+
+/* границы полей ≥3:1 */
+.input, .select, .textarea, .seg label { border-color: var(--field-border); }
+@supports not selector(:has(*)) { .seg input:checked + span { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* печать: всё видно */
+@media print {
+  [data-reveal] { opacity: 1 !important; animation: none !important; }
+  .header, .mbar, .menu, .ticker, .skip { display: none !important; }
+  .section--sage, .section--green { margin: 0; border-radius: 0; }
+}
+
+/* длинные кнопки и узкие экраны */
+.about__actions .btn { white-space: normal; text-align: center; line-height: 1.3; padding-block: 12px; }
+.about > *, .contact > *, .booking > *, .faq > * { min-width: 0; }
+@media (max-width: 640px) { .about__actions .btn { width: 100%; } .ticker__toggle { width: 44px; height: 44px; } }
+@media (max-width: 360px) { .seg--compact { grid-template-columns: 1fr; } .seg--compact label { text-align: left; align-items: flex-start; } }
+.service__price--text { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem); }
+
+/* линия шагов уходит под номера */
+.steps { isolation: isolate; }
+.steps::before, .steps::after { z-index: -1; }
+
+/* акцентная карточка: подъём не спорит с анимацией появления */
+@media (min-width: 1101px) { .service--accent { translate: none; top: -16px; } }
+.checklist { align-content: start; }
+
+/* симптомы */
+@media (max-width: 1100px) { .symptom { min-height: 0; gap: var(--s4); } }
+@media (max-width: 640px) { .symptom { justify-content: flex-start; } }
+
+/* фото шагов: голова в кадре на узких экранах */
+@media (max-width: 900px) { .process .frame img { object-position: 55% 14%; } }
+
+/* панели на телефоне: нормальные внутренние поля */
+@media (max-width: 640px) { .section--sage > .wrap, .section--green > .wrap { padding-inline: var(--gutter); } }
+
+/* первый экран, FAQ и контакты на 901–1100 */
+.hero__facts dt { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hero__text { grid-column: 1 / span 7; }
+  .hero__visual { grid-column: 8 / span 5; }
+  .badge-round { left: -28px; width: 96px; height: 96px; }
+  .badge-round__core { width: 40px; height: 40px; }
+  .faq__head { grid-column: 1 / span 5; }
+  .faq__list { grid-column: 6 / span 7; }
+}
+@media (max-width: 1100px) { .contact__card .form__row { grid-template-columns: 1fr; } }
+
+/* мелочи */
+.aside-list .dot { background: var(--sage); }
+.symptoms__note::before { display: none; }
+.ticker::after { background: linear-gradient(90deg, rgba(52,86,76,0), var(--green) 45%); }
+.step__num, .guide__arrow { border-radius: 12px; }
+.guide__title { margin-top: 20px; }
+.contact__intro { display: grid; gap: 16px; }
+.footer__cta { justify-self: start; }
+.footer__col h2 { font-size: var(--fs-small); color: rgba(246,243,236,.6); font-weight: 400; letter-spacing: 0; line-height: 1.4; margin: 0 0 4px; }
+.about__note { color: rgba(246,243,236,.82); max-width: 52ch; }
+.form__req { font-size: 13px; color: var(--muted); margin-top: -8px; }
+@media (max-width: 900px) { .process .frame img { object-position: 55% 0%; } }
+@media (max-width: 640px) { .process .frame { aspect-ratio: 4 / 3.4; } }
+@media (max-width: 900px) { .chip { top: auto; bottom: 16px; left: 16px; } }

@@ -25,7 +25,7 @@
         navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    navLinks.forEach((a) => { const s = $(a.getAttribute('href')); if (s) io.observe(s); });
+    $$('main > section[id]').forEach((s) => io.observe(s));
   }
 
   /* ---------- mobile menu ---------- */
@@ -42,6 +42,9 @@
     if (returnFocus) openBtn.focus({ preventScroll: true });
   };
   openBtn.addEventListener('click', openMenu);
+  const desktopMq = window.matchMedia('(min-width: 1101px)');
+  const onDesktop = (e) => { if (e.matches && menu.classList.contains('is-open')) closeMenu(false); };
+  if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop); else desktopMq.addListener(onDesktop);
   $$('[data-menu-close]', menu).forEach((el) => el.addEventListener('click', () => closeMenu(false)));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.classList.contains('is-open')) closeMenu();
@@ -84,6 +87,7 @@
       const nums = stepEls.map((s) => $('.step__num', s).getBoundingClientRect());
       const top = nums[0].top + nums[0].height / 2 - base.top;
       const bottom = nums[nums.length - 1].top + nums[nums.length - 1].height / 2 - base.top;
+      if (!(bottom > top)) return;
       steps.style.setProperty('--line-t', top + 'px');
       steps.style.setProperty('--line-h', (bottom - top) + 'px');
       const mark = window.innerHeight * 0.62;
@@ -117,41 +121,64 @@
     setTimeout(() => { const n = $('#b-name'); if (n && !n.value) n.focus({ preventScroll: true }); }, 450);
   }));
   bForm.addEventListener('change', (e) => { if (e.target.name === 'format') syncReveal(); });
+  syncReveal();
+  window.addEventListener('pageshow', syncReveal);
   const date = $('#b-date');
   if (date) date.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-  /* ---------- phone mask (+7) ---------- */
+  /* ---------- phone mask: +7 по умолчанию, международный номер через «+» ---------- */
+  const phoneDigits = (v) => v.replace(/\D/g, '');
+  const isIntl = (v) => /^\s*\+\s*[0-689]/.test(v);       // +49…, +380… (не +7)
+  const fmtRu = (raw) => {
+    let d = phoneDigits(raw);
+    if (!d.length) return '';
+    if (d.length === 1 && /[78]/.test(d)) return '+7';
+    if (/^[78]/.test(d)) d = d.slice(1);                   // 8 926… / 7 926… / +7 926…
+    d = d.slice(0, 10);
+    let out = '+7 (' + d.slice(0, 3);
+    if (d.length > 3) out += ') ' + d.slice(3, 6);
+    if (d.length > 6) out += '-' + d.slice(6, 8);
+    if (d.length > 8) out += '-' + d.slice(8, 10);
+    return out;
+  };
+  const fmtPhone = (raw) => {
+    if (/^\s*\+\s*$/.test(raw)) return '+';                // начали вводить код страны
+    return isIntl(raw) ? '+' + phoneDigits(raw).slice(0, 15) : fmtRu(raw);
+  };
+  const phoneOk = (v) => {
+    const d = phoneDigits(v);
+    return isIntl(v) ? d.length >= 8 && d.length <= 15 : d.length === 11;
+  };
   $$('[data-phone]').forEach((inp) => {
-    const fmt = (v) => {
-      let d = v.replace(/\D/g, '');
-      if (d.startsWith('8')) d = '7' + d.slice(1);
-      if (!d.startsWith('7')) d = '7' + d;
-      d = d.slice(0, 11);
-      const p = d.slice(1);
-      let out = '+7';
-      if (p.length) out += ' (' + p.slice(0, 3);
-      if (p.length >= 3) out += ')';
-      if (p.length > 3) out += ' ' + p.slice(3, 6);
-      if (p.length > 6) out += '-' + p.slice(6, 8);
-      if (p.length > 8) out += '-' + p.slice(8, 10);
-      return out;
-    };
-    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').length ? fmt(inp.value) : ''; });
-    inp.addEventListener('focus', () => { if (!inp.value) inp.value = '+7 ('; });
-    inp.addEventListener('blur', () => { if (inp.value.replace(/\D/g, '').length <= 1) inp.value = ''; });
+    inp.addEventListener('input', () => {
+      const old = inp.value;
+      const pos = inp.selectionStart == null ? old.length : inp.selectionStart;
+      const atEnd = pos >= old.length;
+      const before = phoneDigits(old.slice(0, pos)).length;
+      const next = fmtPhone(old);
+      inp.value = next;
+      let c = next.length;
+      if (!atEnd) {
+        let n = 0;
+        for (c = 0; c < next.length && n < before; c++) if (/\d/.test(next[c])) n++;
+      }
+      try { inp.setSelectionRange(c, c); } catch (_) { /* type=tel без выделения */ }
+    });
   });
 
   /* ---------- validation ---------- */
   const check = (el) => {
     let ok = true;
     if (el.type === 'checkbox') ok = !el.required || el.checked;
-    else if (el.hasAttribute('data-phone')) ok = el.value.replace(/\D/g, '').length === 11;
+    else if (el.hasAttribute('data-phone')) ok = phoneOk(el.value);
     else if (el.required) ok = el.value.trim().length >= (+el.getAttribute('minlength') || 1);
     const field = el.closest('.field');
     const err = field && field.querySelector('.field__error');
     if (field) field.classList.toggle('has-error', !ok);
     el.setAttribute('aria-invalid', ok ? 'false' : 'true');
     if (err) err.textContent = ok ? '' : el.dataset.msg || 'Заполните поле';
+    const f = el.form;
+    if (ok && f && !f.querySelector('.has-error')) { const sm = f.querySelector('[data-summary]'); if (sm) sm.classList.remove('is-visible'); }
     return ok;
   };
 
@@ -167,8 +194,10 @@
       el.addEventListener('change', () => { if (el.type === 'checkbox') check(el); });
     });
 
+    let sending = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;
       const bad = fields.filter((el) => !check(el));
       const list = $('ul', summary);
       if (bad.length) {
@@ -182,7 +211,9 @@
 
       const btn = $('button[type="submit"]', form);
       const label = btn.textContent;
-      btn.setAttribute('aria-busy', 'true'); btn.disabled = true; btn.textContent = 'Отправляем';
+      /* без disabled: так фокус остаётся на кнопке */
+      sending = true;
+      btn.setAttribute('aria-busy', 'true'); btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Отправляем…';
 
       const data = Object.fromEntries(new FormData(form));
       try {
@@ -197,10 +228,11 @@
         success.classList.add('is-visible');
         success.setAttribute('tabindex', '-1'); success.focus();
       } catch (err) {
-        list.innerHTML = '<li>Не удалось отправить. Попробуйте ещё раз или напишите в WhatsApp / Telegram.</li>';
+        list.innerHTML = '<li>Не удалось отправить. Попробуйте ещё раз, позвоните по <a href="tel:+79267761875">+7&nbsp;926&nbsp;776-18-75</a> или напишите в <a href="https://wa.me/79267761875" target="_blank" rel="noopener">WhatsApp</a> / <a href="https://telegram.me/BUL_502" target="_blank" rel="noopener">Telegram</a>.</li>';
         summary.classList.add('is-visible'); summary.focus();
       } finally {
-        btn.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = label;
+        sending = false;
+        btn.removeAttribute('aria-busy'); btn.removeAttribute('aria-disabled'); btn.textContent = label;
       }
     });
 
@@ -208,8 +240,11 @@
     if (resetBtn) resetBtn.addEventListener('click', () => {
       form.reset(); form.hidden = false; success.classList.remove('is-visible');
       $$('.has-error', form).forEach((f) => f.classList.remove('has-error'));
+      $$('[aria-invalid]', form).forEach((f) => f.removeAttribute('aria-invalid'));
+      $$('.field__error', form).forEach((f) => { f.textContent = ''; });
+      summary.classList.remove('is-visible'); $('ul', summary).innerHTML = '';
       if (name === 'booking') syncReveal();
-      const first = $('input:not([type=radio]), textarea', form); if (first) first.focus();
+      const first = $('input[name="name"]', form); if (first) first.focus();
     });
   });
 })();
