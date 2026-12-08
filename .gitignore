@@ -3,3 +3,4 @@ shots/
 palette.png
 img/*.jpg
 !img/og.jpg
+.impeccable/
