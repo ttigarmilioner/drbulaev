@@ -235,7 +235,8 @@ h3 { font-size: var(--fs-h3); line-height: 1.25; }
 .section--sage { background: var(--sage); }
 .section--green {
   color: var(--milk);
-  background: radial-gradient(70% 60% at 100% 0%, rgba(228,234,226,.12), transparent 70%), radial-gradient(50% 50% at 0% 100%, rgba(0,0,0,.12), transparent 70%), var(--green);
+  background-color: var(--green);
+  background-image: radial-gradient(70% 60% at 100% 0%, rgba(228,234,226,.12), transparent 70%), radial-gradient(50% 50% at 0% 100%, rgba(0,0,0,.12), transparent 70%);
 }
 /* цветные секции — скруглённые панели поверх молочного фона */
 .section--sage, .section--green { margin-inline: var(--panel-m); border-radius: clamp(24px, 3vw, 40px); position: relative; overflow: hidden; isolation: isolate; }
