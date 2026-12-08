@@ -153,26 +153,96 @@
   bForm.addEventListener('reset', () => setTimeout(syncReveal));
   syncReveal();
   window.addEventListener('pageshow', syncReveal);
-  /* ---------- выбор даты: две недели плитками вместо системного календаря ---------- */
-  const days = $('[data-days]');
-  if (days) {
-    const wd = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-    const mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  /* ---------- календарь записи: месяц сеткой, как на 6form.ru ---------- */
+  const cal = $('[data-cal]');
+  if (cal) {
+    const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+    const off = (cal.dataset.offDays || '').split(',').map((s) => +s.trim()).filter(Boolean);
+    const ahead = +cal.dataset.monthsAhead || 3;
     const long = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const part = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; s.setAttribute('aria-hidden', 'true'); return s; };
-    const start = new Date(); start.setHours(12, 0, 0, 0);
-    days.textContent = '';
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(start); d.setDate(start.getDate() + i);
-      const l = document.createElement('label');
-      l.className = 'day' + (d.getDay() % 6 === 0 ? ' day--weekend' : '') + (i === 0 ? ' day--today' : '');
-      const inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = 'date'; inp.value = iso(d);
-      inp.setAttribute('aria-label', (i === 0 ? 'сегодня, ' : i === 1 ? 'завтра, ' : '') + long.format(d));
-      l.append(inp, part('day__wd', i === 0 ? 'сегодня' : wd[d.getDay()]), part('day__num', d.getDate()), part('day__mon', mon[d.getMonth()]));
-      days.appendChild(l);
-    }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const last = new Date(today); last.setMonth(last.getMonth() + ahead);
+    const minView = new Date(today.getFullYear(), today.getMonth(), 1);
+    const maxView = new Date(last.getFullYear(), last.getMonth(), 1);
+    let view = new Date(minView);
+    let selected = '';
+    const arrow = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    cal.innerHTML = `<div class="cal__head">
+        <button type="button" class="cal__nav" data-cal-prev aria-label="Предыдущий месяц">${arrow('M15 6l-6 6 6 6')}</button>
+        <span class="cal__title" aria-live="polite"></span>
+        <button type="button" class="cal__nav" data-cal-next aria-label="Следующий месяц">${arrow('M9 6l6 6-6 6')}</button>
+      </div>
+      <div class="cal__wd" aria-hidden="true">${WD.map((w, i) => `<span${i > 4 ? ' class="is-we"' : ''}>${w}</span>`).join('')}</div>
+      <div class="cal__grid" role="group" aria-label="Дни месяца"></div>
+      ${off.length ? '<p class="cal__legend" aria-hidden="true"><span class="cal__key"></span>свободно<span class="cal__key cal__key--off"></span>приёма нет</p>' : ''}
+      <input type="hidden" name="date" value="">`;
+    const title = $('.cal__title', cal), grid = $('.cal__grid', cal), field = $('input[name="date"]', cal);
+    const prev = $('[data-cal-prev]', cal), next = $('[data-cal-next]', cal);
+    const wait = $('[data-time-wait]'), opts = $('[data-time-opts]');
+    const syncTime = () => { if (wait) wait.hidden = !!selected; if (opts) opts.hidden = !selected; };
+
+    const render = (focusIso) => {
+      title.textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
+      prev.disabled = view <= minView; next.disabled = view >= maxView;
+      grid.textContent = '';
+      const lead = (view.getDay() + 6) % 7;
+      for (let i = 0; i < lead; i++) grid.appendChild(document.createElement('span'));
+      const dim = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      const btns = [];
+      for (let n = 1; n <= dim; n++) {
+        const d = new Date(view.getFullYear(), view.getMonth(), n);
+        const v = iso(d);
+        const wd = (d.getDay() + 6) % 7 + 1;
+        const past = d < today || d > last;
+        const isOff = !past && off.includes(wd);
+        if (past || isOff) {
+          const s = document.createElement('span');
+          s.className = 'cal__day ' + (isOff ? 'is-off' : 'is-past');
+          s.textContent = n; s.setAttribute('aria-hidden', 'true');
+          grid.appendChild(s); continue;
+        }
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cal__day'; b.textContent = n; b.dataset.date = v; b.tabIndex = -1;
+        if (+d === +today) b.classList.add('is-today');
+        b.setAttribute('aria-label', (+d === +today ? 'сегодня, ' : '') + long.format(d));
+        b.setAttribute('aria-pressed', v === selected ? 'true' : 'false');
+        grid.appendChild(b); btns.push(b);
+      }
+      const target = btns.find((b) => b.dataset.date === (focusIso || selected)) || btns[0];
+      if (target) { target.tabIndex = 0; if (focusIso) target.focus(); }
+    };
+    const choose = (v) => {
+      selected = v; field.value = v;
+      $$('.cal__day[data-date]', grid).forEach((b) => b.setAttribute('aria-pressed', b.dataset.date === v ? 'true' : 'false'));
+      syncTime();
+    };
+    const shift = (m) => { view = new Date(view.getFullYear(), view.getMonth() + m, 1); render(); };
+    prev.addEventListener('click', () => shift(-1));
+    next.addEventListener('click', () => shift(1));
+    grid.addEventListener('click', (e) => {
+      const b = e.target.closest('.cal__day[data-date]'); if (!b) return;
+      $$('.cal__day[data-date]', grid).forEach((x) => { x.tabIndex = -1; }); b.tabIndex = 0;
+      choose(b.dataset.date);
+    });
+    grid.addEventListener('keydown', (e) => {
+      const b = e.target.closest('.cal__day[data-date]'); if (!b) return;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const d = new Date(b.dataset.date + 'T00:00:00');
+      for (let i = 0; i < 31; i++) {
+        d.setDate(d.getDate() + step);
+        if (d < today || d > last) return;
+        if (!off.includes((d.getDay() + 6) % 7 + 1)) break;
+      }
+      const v = iso(d);
+      if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) view = new Date(d.getFullYear(), d.getMonth(), 1);
+      render(v);
+    });
+    bForm.addEventListener('reset', () => { selected = ''; view = new Date(minView); setTimeout(() => { field.value = ''; render(); syncTime(); }); });
+    render(); syncTime();
   }
 
   /* ---------- phone mask: +7 по умолчанию, международный номер через «+» ---------- */

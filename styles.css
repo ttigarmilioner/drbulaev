@@ -530,27 +530,6 @@ details.disclosure[open]::details-content { block-size: auto; }
 .seg--four { grid-template-columns: repeat(4, 1fr); }
 .seg--four label { min-height: 48px; padding: 10px 8px; align-items: center; text-align: center; }
 
-/* выбор даты плитками */
-.when-pick { display: grid; gap: var(--s5); }
-.when-pick[hidden] { display: none; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.day {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
-  min-height: 76px; padding: 10px 2px; border-radius: var(--r-btn); border: 1px solid var(--field-border);
-  background: var(--milk); cursor: pointer; line-height: 1.1; user-select: none;
-  transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out);
-}
-.day input { position: absolute; opacity: 0; pointer-events: none; }
-.day__wd { font-size: 12px; color: var(--muted); }
-.day__num { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.day__mon { font-size: 12px; color: var(--muted); }
-.day--today .day__wd { color: var(--green); font-weight: 500; }
-.day--weekend .day__num { color: var(--green); }
-.day:hover { border-color: var(--graphite); transform: translateY(-1px); }
-.day:active { transform: scale(.97); }
-.day:has(input:checked) { background: var(--green); border-color: var(--green); color: var(--milk); }
-.day:has(input:checked) .day__wd, .day:has(input:checked) .day__mon, .day:has(input:checked) .day__num { color: var(--milk); }
-.day:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
 .seg label {
   position: relative; display: flex; flex-direction: column; gap: 2px; justify-content: center;
   min-height: 52px; padding: 12px 14px; border-radius: var(--r-btn); border: 1px solid var(--field-border);
@@ -750,14 +729,6 @@ html.modal-open { overflow: hidden; }
   .contact-list .v { text-align: left; }
   .footer__col, .footer__col:last-child { grid-column: 1 / -1; }
 }
-@media (max-width: 480px) {
-  .days { gap: 6px; }
-  .day { min-height: 68px; padding: 8px 0; }
-  .day__wd, .day__mon { font-size: 11px; }
-  .day__num { font-size: 1.125rem; }
-  .day--today .day__wd { font-size: 0; }
-  .day--today .day__wd::before { content: "сег."; font-size: 11px; }
-}
 @media (max-width: 360px) {
   .seg--four { grid-template-columns: repeat(2, 1fr); }
   .seg--compact, .seg--two { grid-template-columns: 1fr; }
@@ -794,7 +765,7 @@ html.modal-open { overflow: hidden; }
 /* ==========================================================================
    Форма записи: доработка по ревью (поля, выбор, попап)
    ========================================================================== */
-.input, .select, .textarea, .seg label, .day { background-color: var(--white); }
+.input, .select, .textarea, .seg label { background-color: var(--white); }
 .fieldset { gap: 8px; }
 .fieldset > legend { padding: 0; }
 
@@ -840,4 +811,50 @@ html.modal-open { overflow: hidden; }
   .modal__head p { display: none; }
   .modal__head { padding-bottom: 16px; }
   .success__actions .btn { width: 100%; }
+}
+
+/* календарь записи (по мотивам 6form.ru) */
+.when-pick { display: grid; gap: var(--s5); }
+.when-pick[hidden] { display: none; }
+.cal { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--milk); }
+.cal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cal__title { font-weight: 500; font-size: 1rem; letter-spacing: -.01em; }
+.cal__nav {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: var(--white); color: var(--ink); cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.cal__nav:hover:not(:disabled) { border-color: var(--graphite); }
+.cal__nav:active:not(:disabled) { transform: scale(.94); }
+.cal__nav:disabled { opacity: .35; cursor: default; }
+.cal__wd, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal__wd { margin-bottom: 6px; }
+.cal__wd span { text-align: center; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.cal__wd .is-we { color: var(--green); }
+.cal__day {
+  position: relative; display: grid; place-items: center; height: 48px; border-radius: 10px;
+  font: inherit; font-size: .9375rem; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+button.cal__day {
+  border: 1px solid var(--line-strong); background: var(--white); cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+button.cal__day:hover { border-color: var(--graphite); }
+button.cal__day:active { transform: scale(.95); }
+button.cal__day:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.cal__day.is-today::after { content: ""; position: absolute; bottom: 7px; left: 50%; translate: -50% 0; width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+.cal__day[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--milk); }
+.cal__day[aria-pressed="true"].is-today::after { background: var(--milk); }
+.cal__day.is-past { color: rgba(41,45,42,.3); }
+.cal__day.is-off { color: rgba(41,45,42,.35); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(41,45,42,.07) 6px 7px); }
+.cal__legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.cal__key { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); background: var(--white); }
+.cal__key--off { margin-left: 10px; background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(41,45,42,.25) 3px 4px); }
+.cal__wait { font-size: var(--fs-small); color: var(--muted); }
+.cal__wait[hidden], [data-time-opts][hidden] { display: none; }
+@media (max-width: 480px) {
+  .cal { padding: 12px 10px; }
+  .cal__wd, .cal__grid { gap: 4px; }
+  .cal__day { height: 42px; border-radius: 8px; font-size: .875rem; }
+  .cal__day.is-today::after { bottom: 5px; }
 }

@@ -17,7 +17,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Physician","name":"Вячеслав Булаев","medicalSpecialty":"Proctology","telephone":"+79267761875","areaServed":"Москва и Московская область","url":"https://drbulaev.ru/","image":"img/og.jpg","sameAs":["https://prodoctorov.ru/moskva/vrach/733107-bulaev/","https://youtube.com/@dr.vbulaev"]}</script>
   <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="img/doctor-sit-smile-1400.webp" imagesrcset="img/doctor-sit-smile-800.webp 800w, img/doctor-sit-smile-1400.webp 1400w, img/doctor-sit-smile-2000.webp 2000w" imagesizes="(max-width: 640px) 150vw, (max-width: 900px) 100vw, 1100px">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -397,14 +397,15 @@
           <div class="when-pick reveal-field" data-show-when="date" hidden>
             <fieldset class="fieldset">
               <legend>Дата</legend>
-              <div class="days" data-days>
+              <!-- data-off-days: дни без приёма через запятую (1 = пн … 7 = вс), заполнить по расписанию врача -->
+              <div class="cal" data-cal data-off-days="" data-months-ahead="3">
                 <input class="input" name="date" type="date" aria-label="Желаемая дата">
               </div>
-              <span class="field__hint">Нужна дата позже — напишите её в комментарии.</span>
             </fieldset>
             <fieldset class="fieldset">
               <legend>Время суток</legend>
-              <div class="seg seg--four">
+              <p class="cal__wait" data-time-wait>Сначала выберите дату</p>
+              <div class="seg seg--four" data-time-opts hidden>
                 <label><input type="radio" name="time" value="Любое" checked><span>Любое</span></label>
                 <label><input type="radio" name="time" value="Утро"><span>Утро</span></label>
                 <label><input type="radio" name="time" value="День"><span>День</span></label>
@@ -594,6 +595,6 @@
   <a class="icon-btn" href="https://telegram.me/BUL_502" target="_blank" rel="noopener" aria-label="Telegram"><img src="img/icons/telegram.svg" loading="lazy" alt="" width="24" height="24"></a>
 </nav>
 
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
